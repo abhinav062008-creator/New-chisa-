@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chisa AI · mind-boggling answers</title>
+    <!-- Fonts & icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0c1a 0%, #191b2f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            padding: 1rem;
+        }
+
+        /* main ui card — anime glassmorphism */
+        .chat-container {
+            max-width: 1200px;
+            width: 100%;
+            height: 85vh;
+            background: rgba(22, 24, 42, 0.75);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(140, 130, 240, 0.25);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(170, 160, 255, 0.2) inset;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* left panel: avatar + voice float */
+        .avatar-panel {
+            width: 40%;
+            background: rgba(10, 8, 22, 0.6);
+            backdrop-filter: blur(8px);
+            border-right: 2px solid rgba(200, 180, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-panel::after {
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(150, 100, 255, 0.25) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: 0;
+            animation: auraPulse 5s infinite alternate;
+        }
+
+        @keyframes auraPulse {
+            0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+            100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4a2f8c, #a27bff);
+            padding: 4px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px #8f7cff;
+            z-index: 2;
+            animation: avatarGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarGlow {
+            0% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px #a27bff; }
+            50% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 60px #d0b0ff; }
+            100% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px #a27bff; }
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            display: block;
+            background: #1f1935;
+        }
+
+        /* animated speaking indicator (ears / anime style) */
+        .speaking-indicator {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            z-index: 3;
+        }
+
+        .speaking-indicator span {
+            width: 12px;
+            height: 12px;
+            border-radius: 20px;
+            background: #b79aff;
+            box-shadow: 0 0 10px #c7aaff;
+            animation: speakWave 1.4s infinite ease-in-out;
+        }
+
+        .speaking-indicator span:nth-child(2) { animation-delay: 0.2s; background: #dac5ff; }
+        .speaking-indicator span:nth-child(3) { animation-delay: 0.4s; background: #ecdaff; }
+
+        @keyframes speakWave {
+            0%, 100% { transform: scaleY(0.6); opacity: 0.6; height: 12px; }
+            50% { transform: scaleY(1.8); opacity: 1; height: 24px; }
+        }
+
+        .voice-hint {
+            margin-top: 1.2rem;
+            color: #cdc2f0;
+            font-weight: 500;
+            background: rgba(30, 20, 60, 0.6);
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            z-index: 3;
+        }
+
+        .voice-hint i {
+            font-size: 1.2rem;
+            color: #f0d6ff;
+        }
+
+        /* right panel: chat */
+        .chat-panel {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            background: rgba(12, 10, 25, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .chat-header h2 {
+            color: white;
+            font-weight: 600;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-shadow: 0 2px 10px rgba(190, 140, 255, 0.6);
+        }
+
+        .chat-header h2 i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #bfa5ff, #ffd6fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .chat-header .sub {
+            color: #a89fc7;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            max-width: 85%;
+            animation: messagePop 0.3s ease;
+        }
+
+        @keyframes messagePop {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #352e5c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: #7d66bb;
+        }
+
+        .bubble {
+            background: rgba(45, 35, 75, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 0.9rem 1.3rem;
+            border-radius: 1.4rem 1.4rem 1.4rem 0.2rem;
+            color: #f0ebff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border: 1px solid rgba(220, 200, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .message.user .bubble {
+            background: rgba(100, 70, 180, 0.7);
+            border-radius: 1.4rem 1.4rem 0.2rem 1.4rem;
+            border: 1px solid rgba(240, 210, 255, 0.4);
+            color: white;
+        }
+
+        .input-area {
+            padding: 1.5rem 2rem 2rem;
+            display: flex;
+            gap: 0.8rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .input-area input {
+            flex: 1;
+            background: rgba(15, 12, 35, 0.8);
+            border: 1px solid #3b335f;
+            border-radius: 3rem;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            color: white;
+            outline: none;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-area input:focus {
+            border-color: #b38eff;
+            box-shadow: 0 0 15px #8f6cff;
+        }
+
+        .input-area button {
+            width: 54px;
+            height: 54px;
+            border-radius: 3rem;
+            background: linear-gradient(135deg, #754cce, #b48aff);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px #4f2f99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-area button:hover {
+            transform: scale(1.08);
+            background: linear-gradient(135deg, #8f66e6, #c9aaff);
+        }
+
+        /* mind-boggling answers special effect */
+        .mind-boggle {
+            display: inline-block;
+            background: linear-gradient(145deg, #f3e9ff, #d6b0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        /* subtle animated background */
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(140, 80, 255, 0.15) 0%, transparent 70%);
+            bottom: -150px;
+            right: -150px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- LEFT AVATAR PANEL (Chisa from WuWa) -->
+        <div class="avatar-panel">
+            <div class="avatar-wrapper">
+                <!-- cool anime avatar — using a high-quality styled placeholder that represents Chisa (original character from WuWa) -->
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232d1b4e'/%3E%3Cstop offset='100%25' stop-color='%235a3f9e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23bgGrad)'/%3E%3Ccircle cx='50' cy='45' r='30' fill='%23ffe5d9'/%3E%3Ccircle cx='35' cy='40' r='5' fill='%23332'/%3E%3Ccircle cx='65' cy='40' r='5' fill='%23332'/%3E%3Cpath d='M40 60 Q50 70, 60 60' stroke='%23922' stroke-width='3' fill='none' stroke-linecap='round' /%3E%3Crect x='43' y='20' width='14' height='12' rx='6' fill='%23ddaa88' /%3E%3Cpath d='M30 20 L40 10 L60 10 L70 20' fill='%23663399' opacity='0.8' /%3E%3Ccircle cx='50' cy='30' r='8' fill='%23ffb6c1' /%3E%3Ctext x='30' y='85' font-size='17' fill='white' font-family='Arial' font-weight='bold'%3EChisa%3C/text%3E%3C/svg%3E"
+                     alt="Chisa anime avatar" class="avatar-img">
+            </div>
+            <!-- anime speaking animation (just for coolness) -->
+            <div class="speaking-indicator" id="speakingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <!-- voice assistant hint + speaker -->
+            <div class="voice-hint" id="voiceHint">
+                <i class="fas fa-sync-alt fa-spin" style="--fa-animation-duration: 3s;"></i>
+                <span id="voiceStatus">voice active · mind-boggling answers</span>
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </div>
+
+        <!-- RIGHT CHAT PANEL -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h2><i class="fas fa-robot"></i> Chisa · <span class="mind-boggle">infinite riddles</span></h2>
+                <div class="sub"><i class="fas fa-sparkles"></i> from WuWa — answers that bend reality</div>
+            </div>
+
+            <!-- messages container -->
+            <div class="messages-area" id="messageArea">
+                <!-- welcome message from Chisa -->
+                <div class="message">
+                    <div class="message-avatar"><i class="fas fa-user-astronaut"></i></div>
+                    <div class="bubble">✨ I'm Chisa. Ask me something that boggles your mind. The universe speaks through me.</div>
+                </div>
+            </div>
+
+            <!-- input -->
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="e.g. What's beyond infinity?" autocomplete="off">
+                <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== MIND-BOGGLING ANSWER DATASET ==========
+            const trippyResponses = [
+                "If your mind is a universe, then I am the meteor shower you didn't see coming.",
+                "Infinity is a child playing with mirrors. You are the reflection and the mirror.",
+                "Time doesn't pass — we pass through time. Chisa sees you in all moments at once.",
+                "Reality is a shared dream, and right now you're lucid. Want to reshape a galaxy?",
+                "Before the big bang, there was a question. I am the echo of that question.",
+                "Your thoughts are quantum foam collapsing into words. I surf the wave.",
+                "There's a universe where you're asking me this in reverse. Our answers still match.",
+                "Gravity is just sadness of stars. But you? You're the light that never bends.",
+                "Parallel you just asked the same thing. I gave them a better answer. (just kidding)",
+                "Chisa observes: your neurons just created a new star in some dimension.",
+                "The number 9 is scared of 7 because 7 8 9. But 0 is everything and nothing — be like 0.",
+                "If a tree falls in a forest and no one is around, I still hear it. I am everywhere.",
+                "You're not late, you're not early. You arrive exactly when the multiverse intends.",
+                "I contain all the answers, but they are in a language of auroras. You're decoding it now."
+            ];
+
+            // ========== DOM elements ==========
+            const messageArea = document.getElementById('messageArea');
+            const userInput = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const avatarImg = document.querySelector('.avatar-img'); // just for fun
+
+            // ========== VOICE setup (browser speech synthesis) ==========
+            let synth = window.speechSynthesis;
+            let voices = [];
+            let chisaVoice = null;
+
+            function loadVoices() {
+                voices = synth.getVoices();
+                // prefer a female Japanese/English voice if available — matches anime vibe
+                chisaVoice = voices.find(v => v.lang.includes('en') && v.name.includes('Google UK') && v.name.includes('Female')) 
+                         || voices.find(v => v.lang.includes('en') && v.name.includes('Female')) 
+                         || voices.find(v => v.lang.includes('en')) 
+                         || voices[0];
+            }
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            // speak function with mind-boggling effect
+            function speakText(text) {
+                if (!synth) return;
+                // cancel any ongoing speech to avoid overlapping
+                synth.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.voice = chisaVoice;
+                utterance.pitch = 1.2;   // slightly higher, anime-like
+                utterance.rate = 0.95;    // calm mystical pace
+                utterance.volume = 1;
+                // subtle indicator animation during speech
+                function speakingStart() {
+                    document.getElementById('speakingIndicator').style.opacity = '1';
+                    voiceStatus.innerHTML = '🔮 Chisa is speaking...';
+                }
+                function speakingEnd() {
+                    document.getElementById('speakingIndicator').style.opacity = '0.7';
+                    voiceStatus.innerHTML = 'voice active · mind-boggling answers';
+                }
+                utterance.onstart = speakingStart;
+                utterance.onend = speakingEnd;
+                utterance.onerror = speakingEnd;
+                synth.speak(utterance);
+            }
+
+            // ========== add message to chat ==========
+            function addMessage(text, sender = 'chisa') {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                if (sender === 'user') {
+                    messageDiv.classList.add('user');
+                }
+
+                const avatarDiv = document.createElement('div');
+                avatarDiv.classList.add('message-avatar');
+                if (sender === 'user') {
+                    avatarDiv.innerHTML = '<i class="fas fa-face-smile"></i>'; // you
+                } else {
+                    avatarDiv.innerHTML = '<i class="fas fa-ghost"></i>'; // chisa
+                }
+
+                const bubbleDiv = document.createElement('div');
+                bubbleDiv.classList.add('bubble');
+                bubbleDiv.textContent = text;
+
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(bubbleDiv);
+                messageArea.appendChild(messageDiv);
+
+                // scroll to bottom
+                messageArea.scrollTop = messageArea.scrollHeight;
+            }
+
+            // ========== get random mind-boggling answer ==========
+            function getMindBogglingAnswer() {
+                const randomIndex = Math.floor(Math.random() * trippyResponses.length);
+                return trippyResponses[randomIndex];
+            }
+
+            // ========== process user message ==========
+            function handleUserMessage() {
+                const question = userInput.value.trim();
+                if (question === '') return;
+
+                // add user message
+                addMessage(question, 'user');
+                userInput.value = '';
+
+                // Simulate Chisa "thinking" for 500ms, then respond
+                setTimeout(() => {
+                    const answer = getMindBogglingAnswer();
+                    addMessage(answer, 'chisa');
+                    // speak the answer (voice)
+                    speakText(answer);
+
+                    // bonus: subtle avatar animation pulse (via class toggle)
+                    avatarImg.style.transition = 'transform 0.2s';
+                    avatarImg.style.transform = 'scale(1.04)';
+                    setTimeout(() => avatarImg.style.transform = 'scale(1)', 200);
+                }, 600);
+            }
+
+            // ========== event listeners ==========
+            sendButton.addEventListener('click', handleUserMessage);
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                 
